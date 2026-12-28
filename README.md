@@ -3,20 +3,30 @@
 A console program that estimates what a home costs, using machine learning.
 Choose one of seven countries, or train it on your own CSV file.
 
-## Setup
+## Install on Windows
+
+Download `HousePricePredictor.exe` from the
+[latest release](https://github.com/Geo636-bot/House_price_predictor/releases/latest)
+and double-click it. You don't need Python. The window stays empty for up to 20 seconds
+while the program opens.
+
+Windows may say that it protected your PC, because the program isn't signed. To open
+it anyway, choose **More info**, then **Run anyway**.
+
+The program keeps its downloads and models in `%LOCALAPPDATA%\HousePricePredictor`.
+To remove everything, delete that folder and the `.exe`.
+
+## Run from the code
 
 Tested with Python 3.15. In a terminal opened in this folder:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py
 ```
 
 ## Use
-
-```powershell
-.venv\Scripts\python main.py
-```
 
 1. Choose a country.
 2. Choose the default data or your own CSV file.
@@ -72,6 +82,15 @@ different sample of homes, whose answers are averaged. It predicts the price per
 which is then multiplied by the size of the home.
 
 After changing the code, choose "Train again" in the menu to see if the model improved.
+
+### Build the .exe
+
+```powershell
+.venv\Scripts\python -m pip install pyinstaller==6.22.3
+.venv\Scripts\python -m PyInstaller --onefile --name HousePricePredictor main.py
+```
+
+The result is `dist\HousePricePredictor.exe`.
 
 ## Data sources
 

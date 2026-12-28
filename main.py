@@ -14,6 +14,7 @@ from rich.table import Table
 
 from countries import COUNTRIES
 from housing_data import (
+    IS_EXE,
     PLACE_WORDS,
     PRICE_WORDS,
     SIZE_WORDS,
@@ -85,7 +86,8 @@ def use_country(country, train_again=False):
         with console.status(f"Getting the data for {country.name}..."):
             data = load_country(country)
         saved = train_and_save(data, country.name)
-    if model_menu(saved, can_train_again=True) == "train again":
+    # Training again only helps after changing the code, which an .exe can't do.
+    if model_menu(saved, can_train_again=not IS_EXE) == "train again":
         use_country(country, train_again=True)
 
 
@@ -304,3 +306,9 @@ if __name__ == "__main__":
         main()
     except (KeyboardInterrupt, EOFError):
         console.print("\nGoodbye!")
+    except Exception:
+        if not IS_EXE:
+            raise
+        # The window closes when the program ends, so wait until it's been read.
+        console.print_exception()
+        console.input("\nSomething went wrong. Press Enter to close.")
