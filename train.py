@@ -6,7 +6,6 @@ main.py does this for you. To train without the menus:
 """
 
 import sys
-from pathlib import Path
 
 import joblib
 import numpy as np
@@ -20,9 +19,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, TargetEncoder
 
 from countries import COUNTRIES
-from housing_data import PRICE, DataError, load_country
+from housing_data import PRICE, SAVE_FOLDER, DataError, load_country
 
-MODEL_FOLDER = Path(__file__).parent / "models"
+MODEL_FOLDER = SAVE_FOLDER / "models"
 # Models saved by another version can't be trusted, so they are trained again.
 MODEL_VERSION = f"1 / scikit-learn {sklearn.__version__}"
 
@@ -173,7 +172,7 @@ def model_path(name):
 
 
 def save_model(saved, name):
-    MODEL_FOLDER.mkdir(exist_ok=True)
+    MODEL_FOLDER.mkdir(parents=True, exist_ok=True)
     joblib.dump(saved, model_path(name), compress=3)
 
 

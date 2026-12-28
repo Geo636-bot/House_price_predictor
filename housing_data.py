@@ -5,7 +5,9 @@ the rest of the program doesn't need to know where the data came from.
 """
 
 import io
+import os
 import re
+import sys
 import urllib.request
 import zipfile
 from dataclasses import dataclass, field
@@ -13,7 +15,14 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA_FOLDER = Path(__file__).parent / "data"
+IS_EXE = getattr(sys, "frozen", False)  # running as HousePricePredictor.exe?
+if IS_EXE:
+    # The .exe runs from a temporary folder that is deleted when it closes, so
+    # downloads and models are kept in the user's own app folder instead.
+    SAVE_FOLDER = Path(os.environ["LOCALAPPDATA"]) / "HousePricePredictor"
+else:
+    SAVE_FOLDER = Path(__file__).parent
+DATA_FOLDER = SAVE_FOLDER / "data"
 PRICE = "__price__"  # what the price column is called after cleaning
 MAX_ROWS = 100_000  # bigger files are sampled, to keep training quick
 MIN_ROWS = 100  # with fewer homes than this there is too little to learn from
@@ -101,7 +110,7 @@ def download(country, path):
             f"Could not download the data for {country.name} ({error}). "
             "Check your internet connection and try again."
         ) from error
-    path.parent.mkdir(exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(content)
 
 
